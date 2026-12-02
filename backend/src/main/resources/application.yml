@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/estoque}
+    username: ${DB_USER:estoque}
+    password: ${DB_PASSWORD:}
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+server:
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        http-only: true
+        secure: ${SESSION_SECURE:false}
+giro:
+  security:
+    manager-name: ${MANAGER_USER:gerente}
+    manager-password: ${MANAGER_PASSWORD:}
+    operator-name: ${OPERATOR_USER:operador}
+    operator-password: ${OPERATOR_PASSWORD:}

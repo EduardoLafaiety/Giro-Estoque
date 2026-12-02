@@ -1,0 +1,9 @@
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo
+  datasource:
+    password: ${DB_PASSWORD:estoque-local}
+giro:
+  security:
+    manager-password: ${MANAGER_PASSWORD:gerente-demo}
+    operator-password: ${OPERATOR_PASSWORD:operador-demo}

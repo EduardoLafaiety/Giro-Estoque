@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-estoque}
+      POSTGRES_USER: ${POSTGRES_USER:-estoque}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-estoque-local}
+    ports:
+      - "127.0.0.1:${DB_PORT:-6543}:5432"
+    volumes:
+      - stock_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ./backend
+    environment:
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE:-}
+      - DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB:-estoque}
+      - DB_USER=${POSTGRES_USER:-estoque}
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-estoque-local}
+      - MANAGER_USER=${MANAGER_USER:-gerente}
+      - MANAGER_PASSWORD
+      - OPERATOR_USER=${OPERATOR_USER:-operador}
+      - OPERATOR_PASSWORD
+      - SESSION_SECURE=${SESSION_SECURE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:80"
+volumes:
+  stock_data:
